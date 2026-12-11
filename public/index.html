@@ -46,52 +46,69 @@
     </section>
 
     <!-- 2. Visualisierung -->
-    <section id="visualisierung" class="section">
-      <h2>Visualisierung</h2>
-      <ul class="howto">
-        <li><strong>Überblick:</strong> Die Karte zeigt, wie viele Menschen jedes Land aus seinen Nachbarländern aufgenommen hat, pro 1000 Einwohner.</li>
-        <li><strong>Zeitraum wählen:</strong> Auf der Zeitachse mit der Maus einen Bereich aufziehen. Die Karte zeigt dann nur diese Jahre.</li>
-        <li><strong>Herkunftsland wählen:</strong> Auf ein Land in der Karte klicken oder es im Menü auswählen. Karte und Zeitachse zeigen dann nur Menschen aus diesem Land.</li>
-        <li><strong>Hypothese prüfen:</strong> Ist ein Herkunftsland gewählt, zeigt der Kasten über der Karte, ob unsere Hypothese für dieses Land und den gewählten Zeitraum zutrifft.</li>
-        <li><strong>Details:</strong> Mit der Maus über ein Land oder ein Jahr fahren. «Zurücksetzen» stellt den Start wieder her.</li>
-      </ul>
-
-      <!-- Bedienleiste: gilt für Karte und Zeitachse -->
-      <div class="controls">
-        <label for="origin-select">Herkunftsland</label>
-        <select id="origin-select" disabled>
-          <option value="">Alle (neue Schutzsuchende aus Nachbarländern)</option>
-        </select>
-        <span class="period">Zeitraum: <strong id="period-label">1962–2025</strong></span>
-        <button id="reset-button" type="button" disabled>Zurücksetzen</button>
-      </div>
-
-      <!-- Hypothesen-Check: wird von js/hypothesis.js bei jeder Auswahl neu berechnet -->
-      <div id="hypothesis-check" class="hypothesis-check" aria-live="polite"></div>
-
-      <!-- Ansicht 1: Weltkarte (gezeichnet von js/map.js) -->
-      <figure class="view">
-        <figcaption class="view-title" id="map-title">Neue Schutzsuchende aus Nachbarländern pro 1000 Einwohner</figcaption>
-        <p class="view-subtitle">Summe der neuen Schutzsuchenden im gewählten Zeitraum ÷ durchschnittliche Bevölkerung des Aufnahmelands × 1000. Klick auf ein Land wählt es als Herkunftsland.</p>
-        <div id="map" class="chart chart-map">
-          <p class="loading">Daten werden geladen …</p>
+    <section id="visualisierung" class="section section-viz">
+      <!-- Bühne: Karte und Zeitachse nebeneinander über die ganze Fensterbreite,
+           damit die ganze Visualisierung ohne Scrollen auf einen Bildschirm passt -->
+      <div class="viz-stage">
+        <div class="viz-head">
+          <h2>Visualisierung</h2>
+          <!-- Leseanleitung zugeklappt, damit sie keinen Platz über der Karte braucht -->
+          <details class="howto-box">
+            <summary>So funktioniert die Visualisierung</summary>
+            <ul class="howto">
+              <li><strong>Überblick:</strong> Die Karte zeigt, wie viele Menschen jedes Land aus seinen Nachbarländern aufgenommen hat, pro 1000 Einwohner.</li>
+              <li><strong>Zeitraum wählen:</strong> Auf der Zeitachse rechts mit der Maus einen Bereich aufziehen. Die Karte zeigt dann nur diese Jahre.</li>
+              <li><strong>Herkunftsland wählen:</strong> Auf ein Land in der Karte klicken oder es im Menü auswählen. Karte und Zeitachse zeigen dann nur Menschen aus diesem Land.</li>
+              <li><strong>Zoomen:</strong> Mit den Knöpfen + und − auf der Karte, mit zwei Fingern auf dem Trackpad oder mit Ctrl/⌘ und Mausrad. Mit gedrückter Maus verschieben, ⟲ zeigt wieder die ganze Welt.</li>
+              <li><strong>Hypothese prüfen:</strong> Ist ein Herkunftsland gewählt, zeigt der Kasten unter der Zeitachse, ob unsere Hypothese für dieses Land und den gewählten Zeitraum zutrifft.</li>
+              <li><strong>Details:</strong> Mit der Maus über ein Land oder ein Jahr fahren. «Zurücksetzen» stellt den Start wieder her.</li>
+            </ul>
+          </details>
         </div>
-        <div id="map-legend" class="legend" aria-label="Legende der Weltkarte"></div>
-      </figure>
 
-      <!-- Ansicht 2: Zeitachse mit Brush (gezeichnet von js/timeline.js) -->
-      <figure class="view">
-        <figcaption class="view-title" id="timeline-title">Anteil der neuen Schutzsuchenden in Nachbarländern pro Jahr</figcaption>
-        <p class="view-subtitle">Mit der Maus einen Zeitraum aufziehen, um die Karte darauf zu filtern. Klick ausserhalb der Auswahl = ganzer Zeitraum.</p>
-        <div id="timeline" class="chart chart-timeline"></div>
-        <div id="timeline-legend" class="legend" aria-label="Legende der Zeitachse"></div>
-      </figure>
+        <!-- Bedienleiste: gilt für Karte und Zeitachse -->
+        <div class="controls">
+          <label for="origin-select">Herkunftsland</label>
+          <select id="origin-select" disabled>
+            <option value="">Alle (neue Schutzsuchende aus Nachbarländern)</option>
+          </select>
+          <span class="period">Zeitraum: <strong id="period-label">1962–2025</strong></span>
+          <button id="reset-button" type="button" disabled>Zurücksetzen</button>
+        </div>
 
-      <p class="source">
-        Quellen: UNHCR Forced Displacement Flows (Stand 11.6.2026), Weltbank «Population, total»,
-        GeoDataSource Country Borders, world-atlas (Natural Earth); eigene Berechnungen.
-        Details im Abschnitt <a href="#daten">Daten</a>.
-      </p>
+        <div class="viz-grid">
+          <!-- Ansicht 1: Weltkarte (gezeichnet von js/map.js), links -->
+          <figure class="view view-map">
+            <figcaption class="view-title" id="map-title">Neue Schutzsuchende aus Nachbarländern pro 1000 Einwohner</figcaption>
+            <p class="view-subtitle">Summe der neuen Schutzsuchenden im gewählten Zeitraum ÷ durchschnittliche Bevölkerung des Aufnahmelands × 1000. Klick auf ein Land wählt es als Herkunftsland.</p>
+            <div id="map" class="chart chart-map">
+              <p class="loading">Daten werden geladen …</p>
+            </div>
+            <div id="map-legend" class="legend" aria-label="Legende der Weltkarte"></div>
+          </figure>
+
+          <!-- Rechts: Zeitachse, darunter der Hypothesen-Check (er wird je nach Auswahl
+               mehrere Zeilen lang; so bleibt die Zeitachse immer an derselben Stelle) -->
+          <div class="viz-side">
+            <!-- Ansicht 2: Zeitachse mit Brush (gezeichnet von js/timeline.js) -->
+            <figure class="view view-timeline">
+              <figcaption class="view-title" id="timeline-title">Anteil der neuen Schutzsuchenden in Nachbarländern pro Jahr</figcaption>
+              <p class="view-subtitle">Mit der Maus einen Zeitraum aufziehen, um die Karte darauf zu filtern. Klick ausserhalb der Auswahl = ganzer Zeitraum.</p>
+              <div id="timeline" class="chart chart-timeline"></div>
+              <div id="timeline-legend" class="legend" aria-label="Legende der Zeitachse"></div>
+            </figure>
+
+            <!-- Hypothesen-Check: wird von js/hypothesis.js bei jeder Auswahl neu berechnet -->
+            <div id="hypothesis-check" class="hypothesis-check" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <p class="source">
+          Quellen: UNHCR Forced Displacement Flows (Stand 11.6.2026), Weltbank «Population, total»,
+          GeoDataSource Country Borders, world-atlas (Natural Earth); eigene Berechnungen.
+          Details im Abschnitt <a href="#daten">Daten</a>.
+        </p>
+      </div>
 
       <h3>Kontext zu grossen Fluchtbewegungen</h3>
       <p>

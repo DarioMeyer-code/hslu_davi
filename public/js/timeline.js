@@ -10,11 +10,13 @@
 // ==========================================================================
 import { formatCount, formatPercent } from "./format.js";
 
-const WIDTH = 960;
+// Interne Breite passend zur rechten Spalte neben der Karte (ca. 500–650px),
+// damit die Schrift beim Skalieren über viewBox lesbar gross bleibt
+const WIDTH = 600;
 const MARGIN = { top: 12, right: 16, bottom: 28, left: 56 };
-const LINE_HEIGHT = 170;   // Höhe oberes Panel
-const GAP = 44;            // Abstand zwischen den Panels (Platz für die Beschriftung unten)
-const BAR_HEIGHT = 90;     // Höhe unteres Panel
+const LINE_HEIGHT = 140;   // Höhe oberes Panel
+const GAP = 40;            // Abstand zwischen den Panels (Platz für die Beschriftung unten)
+const BAR_HEIGHT = 80;     // Höhe unteres Panel
 const HEIGHT = MARGIN.top + LINE_HEIGHT + GAP + BAR_HEIGHT + MARGIN.bottom;
 
 const FIRST_YEAR = 1962;
@@ -69,7 +71,10 @@ export function createTimeline(container, legendContainer, onYearsChange) {
   const note = root.append("g").attr("class", "note")
     .attr("transform", `translate(${x(NOTE_YEAR - 0.5)},0)`);
   note.append("line").attr("y1", 0).attr("y2", LINE_HEIGHT + GAP + BAR_HEIGHT);
-  note.append("text").attr("x", 4).attr("y", 10).text("ab 2000: Asylgesuche weltweit erfasst");
+  // zweizeilig, damit der Text in die schmale Spalte passt
+  const noteText = note.append("text").attr("y", 10);
+  noteText.append("tspan").attr("x", 4).text("ab 2000: Asylgesuche");
+  noteText.append("tspan").attr("x", 4).attr("dy", 14).text("weltweit erfasst");
 
   // --- Datenebenen ---
   const bars = barPanel.append("g");

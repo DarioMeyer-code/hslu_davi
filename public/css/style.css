@@ -28,6 +28,7 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip;   /* volle Breite der Visualisierung (100vw) ohne seitlichen Scrollbalken */
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 17px;
   line-height: 1.6;
@@ -183,16 +184,16 @@ main {
 /* ==========================================================================
    Visualisierung
    ========================================================================== */
+/* Bedienleiste ohne Kasten (mehr Platz für Karte und Zeitachse),
+   nur eine feine Linie trennt sie von den Ansichten */
 .controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  padding: 12px 16px;
-  margin: 1.5rem 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  gap: 8px 16px;
+  padding: 0 0 10px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--border);
 }
 
 .controls label {
@@ -680,4 +681,149 @@ th.number {
 
 .section .breaks td {
   text-align: left;
+}
+
+/* ==========================================================================
+   Visualisierung: Karte und Zeitachse nebeneinander auf einem Bildschirm
+   Die «Bühne» bricht aus der Inhaltsbreite (1100px) aus und nutzt die ganze
+   Fensterbreite. Links die Karte, rechts Hypothesen-Check und Zeitachse.
+   Die Kartenhöhe ist an die Fensterhöhe gebunden, damit nichts gescrollt
+   werden muss; zu kleine Länder lassen sich heranzoomen.
+   ========================================================================== */
+.section-viz {
+  padding: 20px 0 56px;
+}
+
+.viz-stage {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 0 24px;
+}
+
+.viz-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+  margin-bottom: 8px;
+}
+
+.viz-head h2 {
+  margin: 0;
+}
+
+.howto-box summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+
+.howto-box[open] {
+  flex-basis: 100%;
+}
+
+.howto-box .howto {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px 32px;
+  align-items: start;
+}
+
+.viz-grid .view {
+  margin: 0;
+}
+
+.viz-grid .view-title {
+  margin-bottom: 0.15rem;
+}
+
+.viz-grid .view-subtitle {
+  margin-bottom: 0.4rem;
+  line-height: 1.4;
+}
+
+/* Kurze Zeilen in den Ansichten nicht im Blocksatz */
+.section .viz-grid p {
+  text-align: left;
+}
+
+/* Karte nie höher als der verfügbare Platz im Fenster.
+   Das SVG behält dank viewBox sein Seitenverhältnis (preserveAspectRatio). */
+.chart-map svg {
+  max-height: max(260px, calc(100vh - var(--header-height) - 300px));
+}
+
+.hypothesis-check {
+  margin: 12px 0 0;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+/* Legende der Zeitachse kompakt in einer bzw. zwei Zeilen */
+.view-timeline .legend {
+  gap: 2px 16px;
+}
+
+/* Zoom-Knöpfe oben links auf der Karte */
+.zoom-controls {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zoom-controls button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.zoom-controls button:hover {
+  background: var(--surface);
+}
+
+.chart-map svg {
+  cursor: grab;
+}
+
+.chart-map svg:active {
+  cursor: grabbing;
+}
+
+/* Linien beim Zoomen gleich dünn halten (sonst werden sie mitvergrössert) */
+.country-borders,
+.coastlines,
+.neighbour-outline,
+.country.hover {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Schmale Fenster: wieder untereinander */
+@media (max-width: 1000px) {
+  .viz-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .viz-stage {
+    padding: 0 16px;
+  }
+
+  .chart-map svg {
+    max-height: none;
+  }
 }

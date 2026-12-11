@@ -46,7 +46,7 @@ export function createMap(container, legendContainer, data, onCountryClick) {
     .attr("aria-label", "Weltkarte: Neue Schutzsuchende pro 1000 Einwohner");
 
   // Schraffur für das gewählte Herkunftsland (Textur statt zusätzlicher Farbe)
-  svg.append("defs").append("pattern")
+  const hatch = svg.append("defs").append("pattern")
     .attr("id", "hatch")
     .attr("patternUnits", "userSpaceOnUse")
     .attr("width", 5).attr("height", 5)
@@ -55,7 +55,11 @@ export function createMap(container, legendContainer, data, onCountryClick) {
     .call(p => p.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 5)
       .attr("stroke", "#1f2933").attr("stroke-width", 2));
 
-  const countryPaths = svg.append("g")
+  // Alles Gezeichnete liegt in einer Gruppe, die beim Zoomen verschoben und
+  // skaliert wird (Legende und Knöpfe bleiben fest)
+  const zoomLayer = svg.append("g").attr("class", "zoom-layer");
+
+  const countryPaths = zoomLayer.append("g")
     .selectAll("path")
     .data(countries)
     .join("path")
@@ -63,11 +67,38 @@ export function createMap(container, legendContainer, data, onCountryClick) {
     .attr("d", path);
 
   // Ländergrenzen und Küsten als eigene dünne Linien (statt Umriss pro Land: weniger Tinte)
-  svg.append("path").datum(borders).attr("class", "country-borders").attr("d", path);
-  svg.append("path").datum(coastlines).attr("class", "coastlines").attr("d", path);
+  zoomLayer.append("path").datum(borders).attr("class", "country-borders").attr("d", path);
+  zoomLayer.append("path").datum(coastlines).attr("class", "coastlines").attr("d", path);
 
   // Ebene für die Auswahl: Herkunftsland schraffiert, Nachbarländer dick umrandet
-  const selectionLayer = svg.append("g").attr("class", "selection-layer");
+  const selectionLayer = zoomLayer.append("g").attr("class", "selection-layer");
+
+  // --- Zoom (geometrischer Zoom: kleine Länder wie Libanon lesbar machen) ---
+  // Grundlage: D3-Dokumentation zu d3.zoom (https://d3js.org/d3-zoom).
+  // Das Mausrad zoomt nur mit gedrückter Ctrl/⌘-Taste, damit man über der Karte
+  // weiterhin normal die Seite scrollen kann. Pinch auf dem Trackpad sendet
+  // ebenfalls ctrlKey und funktioniert deshalb direkt.
+  const zoom = d3.zoom()
+    .scaleExtent([1, 8])
+    .translateExtent([[0, 0], [WIDTH, HEIGHT]])
+    .filter(event => (event.type === "wheel" ? event.ctrlKey || event.metaKey : !event.button))
+    .on("zoom", event => {
+      zoomLayer.attr("transform", event.transform);
+      // Schraffur gleich fein halten, egal wie stark gezoomt ist
+      hatch.attr("patternTransform", `rotate(45) scale(${1 / event.transform.k})`);
+    });
+  svg.call(zoom).on("dblclick.zoom", null);   // Doppelklick nicht zoomen (Klick = Land wählen)
+
+  // Knöpfe + / − / ganze Welt
+  const zoomButtons = d3.select(container).append("div").attr("class", "zoom-controls");
+  [["+", "Hineinzoomen", () => svg.transition().duration(250).call(zoom.scaleBy, 1.6)],
+   ["−", "Herauszoomen", () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.6)],
+   ["⟲", "Ganze Welt zeigen", () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity)]]
+    .forEach(([label, title, action]) => {
+      zoomButtons.append("button").attr("type", "button")
+        .attr("title", title).attr("aria-label", title)
+        .text(label).on("click", action);
+    });
 
   // Tooltip als HTML-Element über der Karte
   const tooltip = d3.select(container).append("div").attr("class", "tooltip").attr("hidden", true);
